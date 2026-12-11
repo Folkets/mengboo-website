@@ -62,7 +62,8 @@ if (studio) {
   const hero = $("#hero-art");
   if (hero) {
     hero.closest("figure").hidden = false;
-    hero.prepend(make("source", {media:"(max-width:720px)", srcset:studioPath(studio.heroMobile)}));
+    const mobileSource = hero.querySelector("source");
+    if (mobileSource) mobileSource.srcset = studioPath(studio.heroMobile);
     hero.querySelector("img").src = studioPath(studio.hero);
     $("#hero-caption").textContent = translate(studio.works[0].title);
     const selection = $(".home-projects");
