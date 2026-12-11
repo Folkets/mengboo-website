@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <meta name="description" content="MPS 制作平台概念。用一段三镜头的原创短篇体验脚本、分镜候选、导演批注和样片预览。">
+  <link rel="icon" href="../assets/site-icon.svg" type="image/svg+xml">
+  <title>制作平台 | 梦卜</title>
+  <link rel="alternate" hreflang="en" href="../en/mps.html">
+  <link rel="stylesheet" href="../assets/site.css?v=675b3d08761d">
+  <script type="module" src="../assets/site.js?v=675b3d08761d"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="./" aria-label="梦卜"><span class="brand-mark" aria-hidden="true">M<span>.</span></span><span class="brand-type">Mengboo Studios</span></a>
+      <button class="nav-toggle outlined" type="button" aria-controls="navigation" aria-expanded="false">菜单</button>
+      <nav id="navigation" aria-label="主导航"><a href="./">首页</a><a href="./work.html">作品展厅</a><a href="./mps.html" aria-current="page">制作平台</a><a href="./technology.html">技术</a><a href="./about.html">关于</a></nav>
+      <a id="language" class="outlined" href="../en/mps.html" lang="en" hreflang="en" aria-label="Switch to English">English</a>
+    </div>
+  </header>
+  <main id="main"><section id="mps" class="product-section" aria-labelledby="mps-title">
+      <div class="shell section">
+        <header class="section-head product-head">
+          <div><p class="kicker">MPS 制作平台</p><h1 class="page-title" id="mps-title">从分镜到审片</h1></div>
+          <p>MPS 制作平台概念。用一段三镜头的原创短篇体验脚本、分镜候选、导演批注和样片预览。</p>
+        </header>
+        <div class="workflow"><span>脚本</span><span>分镜</span><span>审片</span><span>样片预览</span></div>
+        <div id="demo" class="demo" aria-labelledby="demo-title">
+          <div class="demo-bar">
+            <div><h3 id="demo-title">回声航标</h3><span>原创合成分镜 · 三镜头</span></div>
+            <span class="status offline"><i></i><span>离线演示</span></span>
+          </div>
+          <div class="demo-body">
+            <div class="viewer">
+              <div class="viewer-frame">
+                <img id="shot-image" src="../assets/concept/arrival.webp" alt="" width="1440" height="810" loading="lazy">
+                <span class="viewer-counter" id="shot-counter"></span>
+                <span class="viewer-light" aria-hidden="true"></span>
+              </div>
+              <div class="viewer-controls"><button class="outlined" id="play" type="button">播放样片</button><span id="timecode"></span><span id="current-shot"></span></div>
+              <div id="shot-strip" class="shot-strip" role="group" aria-label="选择镜头"></div>
+            </div>
+            <div class="inspector">
+              <div class="tabs" role="group" aria-label="镜头工作区">
+                <button type="button" class="tab" data-tab="script">脚本</button>
+                <button type="button" class="tab" data-tab="board">分镜</button>
+                <button type="button" class="tab" data-tab="review">审片</button>
+              </div>
+              <div class="tab-panel" id="tab-panel"></div>
+              <p id="demo-status" class="demo-status" aria-live="polite"></p>
+              <button type="button" id="reset" class="reset">重置演示</button>
+            </div>
+          </div>
+          <p class="demo-foot">样片按镜头顺序播放预设画面。修改仅在当前浏览期间生效。</p>
+        </div>
+      </div>
+    </section>
+</main>
+  <footer class="shell footer"><a class="brand" href="./" aria-label="梦卜"><span class="brand-mark" aria-hidden="true">M<span>.</span></span><span class="brand-type">Mengboo Studios</span></a><span>梦卜 · 展示与离线演示</span><a href="#main">回到顶部 ↑</a></footer>
+</body>
+</html>

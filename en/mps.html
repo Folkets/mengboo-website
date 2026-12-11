@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1016">
+  <meta name="description" content="An MPS production-platform concept. Explore script, storyboard options, director notes and a preview cut through an original three-shot sequence.">
+  <link rel="icon" href="../assets/site-icon.svg" type="image/svg+xml">
+  <title>MPS | Mengboo Studios</title>
+  <link rel="alternate" hreflang="zh-CN" href="../zh/mps.html">
+  <link rel="stylesheet" href="../assets/site.css?v=675b3d08761d">
+  <script type="module" src="../assets/site.js?v=675b3d08761d"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="./" aria-label="Mengboo Studios"><span class="brand-mark" aria-hidden="true">M<span>.</span></span><span class="brand-type">Mengboo Studios</span></a>
+      <button class="nav-toggle outlined" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+      <nav id="navigation" aria-label="Main navigation"><a href="./">Home</a><a href="./work.html">Showcase</a><a href="./mps.html" aria-current="page">MPS</a><a href="./technology.html">Technology</a><a href="./about.html">About</a></nav>
+      <a id="language" class="outlined" href="../zh/mps.html" lang="zh-CN" hreflang="zh-CN" aria-label="切换至简体中文">中文</a>
+    </div>
+  </header>
+  <main id="main"><section id="mps" class="product-section" aria-labelledby="mps-title">
+      <div class="shell section">
+        <header class="section-head product-head">
+          <div><p class="kicker">MPS / Production platform</p><h1 class="page-title" id="mps-title">From storyboard to review</h1></div>
+          <p>An MPS production-platform concept. Explore script, storyboard options, director notes and a preview cut through an original three-shot sequence.</p>
+        </header>
+        <div class="workflow"><span>Script</span><span>Storyboard</span><span>Review</span><span>Preview cut</span></div>
+        <div id="demo" class="demo" aria-labelledby="demo-title">
+          <div class="demo-bar">
+            <div><h3 id="demo-title">Signal in the Drift</h3><span>Original synthetic storyboard · 3 shots</span></div>
+            <span class="status offline"><i></i><span>Offline simulation</span></span>
+          </div>
+          <div class="demo-body">
+            <div class="viewer">
+              <div class="viewer-frame">
+                <img id="shot-image" src="../assets/concept/arrival.webp" alt="" width="1440" height="810" loading="lazy">
+                <span class="viewer-counter" id="shot-counter"></span>
+                <span class="viewer-light" aria-hidden="true"></span>
+              </div>
+              <div class="viewer-controls"><button class="outlined" id="play" type="button">Play cut</button><span id="timecode"></span><span id="current-shot"></span></div>
+              <div id="shot-strip" class="shot-strip" role="group" aria-label="Choose shot"></div>
+            </div>
+            <div class="inspector">
+              <div class="tabs" role="group" aria-label="Shot workspace">
+                <button type="button" class="tab" data-tab="script">Script</button>
+                <button type="button" class="tab" data-tab="board">Storyboard</button>
+                <button type="button" class="tab" data-tab="review">Review</button>
+              </div>
+              <div class="tab-panel" id="tab-panel"></div>
+              <p id="demo-status" class="demo-status" aria-live="polite"></p>
+              <button type="button" id="reset" class="reset">Reset demo</button>
+            </div>
+          </div>
+          <p class="demo-foot">The cut plays the preset frames in shot order. Changes last for this page session.</p>
+        </div>
+      </div>
+    </section>
+</main>
+  <footer class="shell footer"><a class="brand" href="./" aria-label="Mengboo Studios"><span class="brand-mark" aria-hidden="true">M<span>.</span></span><span class="brand-type">Mengboo Studios</span></a><span>Mengboo · showcase and offline demo</span><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>
