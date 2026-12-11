@@ -17,16 +17,23 @@ for (const link of $$("a[href]")) {
   link.href = target.href;
 }
 
-let review = null;
-if (wantsReview) {
-  try {
-    const response = await fetch(reviewPath("catalog.json"), {credentials:"omit"});
-    if (response.ok) review = await response.json();
-  } catch {
-    // The local review catalog is optional. Public assets have their own preset.
+let studio = null;
+let studioPath = (file) => new URL("./studio/" + encodeURIComponent(file),import.meta.url).href;
+{
+  const sources = wantsReview ? [reviewPath,studioPath] : [studioPath];
+  for (const getPath of sources) {
+    try {
+      const response = await fetch(getPath("catalog.json"), {credentials:"omit"});
+      if (!response.ok) continue;
+      studio = await response.json();
+      studioPath = getPath;
+      break;
+    } catch {
+      // The public project credits remain available if the catalog cannot load.
+    }
   }
 }
-const works = (review?.works || []).map((item) => ({...item, src:reviewPath(item.file)}));
+const works = (studio?.works || []).map((item) => ({...item, src:studioPath(item.file)}));
 const categories = ["all","keyart","character"];
 const nav = $("#navigation");
 const navToggle = $(".nav-toggle");
@@ -51,18 +58,18 @@ function make(tag, attributes = {}, label = "") {
   return node;
 }
 
-if (review) {
+if (studio) {
   const hero = $("#hero-art");
   if (hero) {
     hero.closest("figure").hidden = false;
-    hero.prepend(make("source", {media:"(max-width:720px)", srcset:reviewPath(review.heroMobile)}));
-    hero.querySelector("img").src = reviewPath(review.hero);
-    $("#hero-caption").textContent = translate(review.works[0].title);
+    hero.prepend(make("source", {media:"(max-width:720px)", srcset:studioPath(studio.heroMobile)}));
+    hero.querySelector("img").src = studioPath(studio.hero);
+    $("#hero-caption").textContent = translate(studio.works[0].title);
     const selection = $(".home-projects");
     selection.hidden = false;
-    for (const work of review.works) {
-      const link = make("a",{class:"project-entry",href:"./work.html?review=1#"+encodeURIComponent(work.file)});
-      const image = make("img",{src:reviewPath(work.file),alt:"",loading:"lazy"});
+    for (const work of studio.works) {
+      const link = make("a",{class:"project-entry",href:"./work.html" + (wantsReview ? "?review=1" : "") + "#"+encodeURIComponent(work.file)});
+      const image = make("img",{src:studioPath(work.file),alt:"",loading:"lazy"});
       const visual = make("div",{class:"work-visual "+(work.visual || "")});
       visual.append(image);
       link.append(visual,make("strong",{},translate(work.title)));
@@ -70,9 +77,9 @@ if (review) {
     }
   }
   if ($(".studio-panorama")) $(".studio-panorama").hidden = false;
-  $("#about")?.style.setProperty("--about-image", `url("${reviewPath(review.about)}")`);
-  if (review.logo) {
-    const logo = reviewPath(review.logo);
+  $("#about")?.style.setProperty("--about-image", `url("${studioPath(studio.about)}")`);
+  if (studio.logo) {
+    const logo = studioPath(studio.logo);
     $("link[rel=icon]").href = logo;
     for (const mark of $$(".brand-mark")) {
       mark.replaceWith(make("img", {class:"brand-image", src:logo, alt:"", width:46,height:46}));

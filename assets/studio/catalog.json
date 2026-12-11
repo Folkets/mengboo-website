@@ -1,0 +1,46 @@
+{
+  "hero": "hero.webp",
+  "heroMobile": "hero-mobile.webp",
+  "about": "night-water.webp",
+  "works": [
+    {
+      "category": "keyart",
+      "title": [
+        "武林不二周刊",
+        "Wulin Buer Zhoukan"
+      ],
+      "file": "wulin-key-art.webp",
+      "description": [
+        "群像海报用桃色花影衬出前景两位主角，后排人物以衣饰和剪影区分。作品的服饰设计参考了江南元素。",
+        "Pink blossoms frame the two leads. Distinct silhouettes and costumes separate the ensemble behind them, drawing on Jiangnan dress."
+      ]
+    },
+    {
+      "category": "character",
+      "visual": "dusk",
+      "title": [
+        "元吉你别闹 · 角色设定",
+        "Story of the Deer God · character study"
+      ],
+      "file": "deer-god-characters.webp",
+      "description": [
+        "角色设定把高挑的鹿角剪影与小比例造型并置。并排观察时，人物之间的尺度差和轮廓关系比单张头像更清楚。",
+        "The character sheet sets tall, antlered silhouettes alongside miniature figures. Seen together, their proportions and outlines establish how the cast relates."
+      ]
+    },
+    {
+      "category": "keyart",
+      "visual": "sky",
+      "title": [
+        "灵宠世界",
+        "Ling Chong Shi Jie"
+      ],
+      "file": "spirit-pets.webp",
+      "description": [
+        "画面把角色集中在前景，以山体和天空拉开纵深。红、蓝、白三组主色帮助视线在群像间移动。",
+        "The cast gathers in the foreground against receding mountains and sky. Red, blue and white guide the eye across the ensemble."
+      ]
+    }
+  ],
+  "logo": "owner-logo.jpg"
+}
