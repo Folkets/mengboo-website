@@ -1,4 +1,8 @@
 export const text = {
+  socialHeading: ["社交平台","Social channels"],
+  socialPending: ["链接待添加","Link pending"],
+  productionCredits: ["原创与制作协力","Original work and production credits"],
+  artDetails: ["查看作品","View project"],
   creditsTitle: ["代表项目","Selected production credits"],
   originalsHeading: ["原创动画项目","Original animation project"],
   supportHeading: ["参与制作","Production collaboration"],

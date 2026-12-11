@@ -1,4 +1,4 @@
-import {text, clips} from "./content.js?v=2f970a699d09";
+import {text, clips} from "./content.js?v=28dd4264e8ed";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -66,15 +66,9 @@ if (studio) {
     if (mobileSource) mobileSource.srcset = studioPath(studio.heroMobile);
     hero.querySelector("img").src = studioPath(studio.hero);
     $("#hero-caption").textContent = translate(studio.works[0].title);
-    const selection = $(".home-projects");
-    selection.hidden = false;
-    for (const work of studio.works) {
-      const link = make("a",{class:"project-entry",href:"./work.html" + (wantsReview ? "?review=1" : "") + "#"+encodeURIComponent(work.file)});
-      const image = make("img",{src:studioPath(work.file),alt:"",loading:"lazy"});
-      const visual = make("div",{class:"work-visual "+(work.visual || "")});
-      visual.append(image);
-      link.append(visual,make("strong",{},translate(work.title)));
-      $(".home-project-grid").append(link);
+    if (wantsReview) {
+      $("#hero-art").closest("figure").querySelector(".frame-link").href =
+        "./work.html?review=1#" + encodeURIComponent(studio.works[0].file);
     }
   }
   if ($(".studio-panorama")) $(".studio-panorama").hidden = false;
@@ -111,6 +105,7 @@ function renderWork() {
     const label = make("span",{class:"work-label"});
     const title = make("span");
     title.append(make("small",{},t(item.category)),make("strong",{},translate(item.title)));
+    if (item.description) title.append(make("span",{class:"work-description"},translate(item.description)));
     label.append(title,make("span",{class:"work-arrow","aria-hidden":"true"},"↗"));
     card.append(image,label);
     card.onclick = () => {
