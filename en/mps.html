@@ -1,78 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1016">
-  <meta name="description" content="An MPS production-platform concept. Explore script, storyboard options, director notes and a preview cut through an original three-shot sequence.">
-  <link rel="icon" href="../assets/studio/owner-logo.jpg" type="image/jpeg">
-  <title>MPS | Mengboo Studios</title>
-  <link rel="alternate" hreflang="zh-CN" href="../zh/mps.html">
-  <link rel="stylesheet" href="../assets/site.css?v=475841c9c4b8">
-  <script type="module" src="../assets/site.js?v=475841c9c4b8"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPS — Mengboo Studios</title><meta name="description" content="An MPS production-platform concept. Explore script, storyboard options, director notes and a preview cut through an original three-shot sequence.">
+<meta name="theme-color" content="#111210"><link rel="icon" href="../assets/studio/owner-logo.jpg">
+<link rel="alternate" hreflang="en" href="../en/mps.html"><link rel="alternate" hreflang="zh-CN" href="../zh/mps.html">
+<link rel="stylesheet" href="../assets/site.css?v=e0feef3566"><script defer src="../assets/site.js?v=e0feef3566"></script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="shell header-layout">
-      <a class="brand" href="./" aria-label="Mengboo Studios"><img class="brand-image" src="../assets/studio/owner-logo.jpg" width="46" height="46" alt=""><span class="brand-type">Mengboo Studios</span></a>
-      <button class="nav-toggle outlined" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
-      <nav id="navigation" aria-label="Main navigation"><a href="./">Home</a><a href="./work.html">Showcase</a><a href="./mps.html" aria-current="page">MPS</a><a href="./technology.html">Technology</a><a href="./about.html">About</a></nav>
-      <a id="language" class="outlined" href="../zh/mps.html" lang="zh-CN" hreflang="zh-CN" aria-label="切换至简体中文">中文</a>
-    </div>
-  </header>
-  <main id="main"><section id="mps" class="product-section" aria-labelledby="mps-title">
-      <div class="shell section">
-        <header class="section-head product-head">
-          <div><p class="kicker">MPS / Production platform</p><h1 class="page-title" id="mps-title">From storyboard to review</h1></div>
-          <p>An MPS production-platform concept. Explore script, storyboard options, director notes and a preview cut through an original three-shot sequence.</p>
-        </header>
-        <div class="workflow"><span>Script</span><span>Storyboard</span><span>Review</span><span>Preview cut</span></div>
-        <div id="demo" class="demo" aria-labelledby="demo-title">
-          <div class="demo-bar">
-            <div><h3 id="demo-title">Signal in the Drift</h3><span>Original synthetic storyboard · 3 shots</span></div>
-            <span class="status offline"><i></i><span>Offline simulation</span></span>
-          </div>
-          <div class="demo-body">
-            <div class="viewer">
-              <div class="viewer-frame">
-                <img id="shot-image" src="../assets/concept/arrival.webp" alt="" width="1440" height="810" loading="lazy">
-                <span class="viewer-counter" id="shot-counter"></span>
-                <span class="viewer-light" aria-hidden="true"></span>
-              </div>
-              <div class="viewer-controls"><button class="outlined" id="play" type="button">Play cut</button><span id="timecode"></span><span id="current-shot"></span></div>
-              <div id="shot-strip" class="shot-strip" role="group" aria-label="Choose shot"></div>
-            </div>
-            <div class="inspector">
-              <div class="tabs" role="group" aria-label="Shot workspace">
-                <button type="button" class="tab" data-tab="script">Script</button>
-                <button type="button" class="tab" data-tab="board">Storyboard</button>
-                <button type="button" class="tab" data-tab="review">Review</button>
-              </div>
-              <div class="tab-panel" id="tab-panel"></div>
-              <p id="demo-status" class="demo-status" aria-live="polite"></p>
-              <button type="button" id="reset" class="reset">Reset demo</button>
-            </div>
-          </div>
-          <p class="demo-foot">The cut plays the preset frames in shot order. Changes last for this page session.</p>
-        </div>
-      </div>
-    </section>
+<body id="top" class="p-mps">
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a class="brand" href="index.html"><img class="mark" src="../assets/studio/owner-logo.jpg" alt="" ><span>Mengboo Studios</span></a>
+<nav id="nav" aria-label="Main navigation"><a href="index.html" >Home</a><a href="work.html" >Showcase</a><a href="technology.html" >Technology</a><a href="mps.html" aria-current="page">MPS</a><a href="about.html" >Studio</a></nav>
+<a class="language" href="../zh/mps.html" lang="zh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>中文</a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button></header>
+<main id="main"><section class="wrap"><div class="heading"><div><small>Mengboo Production System</small><h1>MPS</h1></div><p>We’re building an AI-assisted animation production platform. Try a director’s review below. Choose a framing, leave notes and preview the cut.</p></div>
+<section id="demo"><div class="row"><h2>Shot review</h2><small>Local demo · Preset frames</small></div>
+<div class="desk"><div><div class="monitor"><img class="" src="../assets/studio/night-water.webp" alt="Lanterns along the river at night" ></div><div class="transport"><button id="play">Play cut</button><output>00:00 / 00:09</output></div><div class="strip"><button data-shot="0" aria-pressed="true"><img class="" src="../assets/studio/night-water.webp" alt="" ><span>01　River</span></button><button data-shot="1" aria-pressed="false"><img class="" src="../assets/studio/hero.webp" alt="" ><span>02　Lotus</span></button><button data-shot="2" aria-pressed="false"><img class="" src="../assets/studio/wulin-key-art.webp" alt="" ><span>03　Ensemble</span></button></div></div>
+<div class="inspector"><small id="shot">01 / 03</small><h3 id="subject">River</h3><p id="script">Look across the water to the lights on shore.</p>
+<div class="options"><button aria-pressed="true">Wide</button><button aria-pressed="false">Close</button></div>
+<label for="note">Add a director’s note</label><textarea rows="3" maxlength="800" id="note"></textarea><div class="row"><button id="save">Save note</button><button id="reset">Reset</button></div><p id="status" role="status">Kept on this page only</p></div></div>
+</section></section><a class="next wrap" href="about.html"><div><small>Explore next</small><h2>The studio</h2></div><svg aria-hidden="true" viewBox="0 0 32 20"><path d="M1 10h29M21 1l9 9-9 9"/></svg></a>
 </main>
-  <footer class="studio-footer">
-    <div class="shell footer-layout">
-      <div class="footer-brand"><a class="brand" href="./" aria-label="Mengboo Studios"><img class="brand-image" src="../assets/studio/owner-logo.jpg" width="46" height="46" alt=""><span class="brand-type">Mengboo Studios</span></a><p>Wenzhou, China</p></div>
-      <nav class="footer-pages" aria-label="Main navigation">
-        <a href="./work.html">Showcase</a>
-        <a href="./mps.html">MPS</a>
-        <a href="./about.html">About</a>
-      </nav>
-      <div class="footer-social">
-        <h2>Social channels</h2>
-        <ul><li><span class="social-pending" aria-label="Instagram · Link pending">Instagram</span></li><li><span class="social-pending" aria-label="YouTube · Link pending">YouTube</span></li><li><span class="social-pending" aria-label="Facebook · Link pending">Facebook</span></li></ul>
-      </div>
-    </div>
-    <div class="shell footer-bottom"><span>© Mengboo Studios</span><a href="#main">Back to top ↑</a></div>
-  </footer>
-</body>
-</html>
+<footer class="wrap"><div><a class="brand" href="index.html"><img class="mark" src="../assets/studio/owner-logo.jpg" alt="" ><span>Mengboo Studios</span></a><p>Wenzhou, China</p></div><div class="social"><span title="Link pending">Instagram</span><span title="Link pending">YouTube</span><span title="Link pending">Facebook</span></div>
+<div class="fine"><span>© Mengboo Studios</span><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
+
+

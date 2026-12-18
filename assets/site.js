@@ -1,248 +1,92 @@
-import {text, clips} from "./content.js?v=28dd4264e8ed";
-
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
-const wantsReview = new URLSearchParams(location.search).get("review") === "1" &&
-  ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-const reviewPath = (file) => new URL("./review/" + encodeURIComponent(file),import.meta.url).href;
-const lang = document.documentElement.lang === "en" ? "en" : "zh";
-try { localStorage.setItem("mengboo-language",lang); } catch {}
-
-for (const link of $$("a[href]")) {
-  if (link.getAttribute("href").startsWith("#")) continue;
-  const target = new URL(link.href);
-  if (target.origin !== location.origin) continue;
-  if (wantsReview) target.searchParams.set("review","1");
-  if (link.id === "language" && location.hash === "#demo") target.hash = "#demo";
-  link.href = target.href;
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const lang=document.documentElement.lang.slice(0,2);
+const tr=(a,b)=>lang==='en'?b:a;
+try{localStorage.setItem('mengboo-language',lang)}catch{}
+const menu=$('.menu'),header=$('.header');
+function toggle(open){
+ header.classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',open);
 }
-
-let studio = null;
-let studioPath = (file) => new URL("./studio/" + encodeURIComponent(file),import.meta.url).href;
-{
-  const sources = wantsReview ? [reviewPath,studioPath] : [studioPath];
-  for (const getPath of sources) {
-    try {
-      const response = await fetch(getPath("catalog.json"), {credentials:"omit"});
-      if (!response.ok) continue;
-      studio = await response.json();
-      studioPath = getPath;
-      break;
-    } catch {
-      // The public project credits remain available if the catalog cannot load.
-    }
-  }
+menu.onclick=()=>toggle(!header.classList.contains('open'));
+document.addEventListener('click',e=>{if(!header.contains(e.target))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){toggle(false);menu.focus()}});
+header.addEventListener('focusout',e=>{if(e.relatedTarget&&!header.contains(e.relatedTarget))toggle(false)});
+menu.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey&&header.classList.contains('open')){e.preventDefault();$('nav a').focus()}};
+const press=(nodes,chosen)=>nodes.forEach((b,j)=>b.setAttribute('aria-pressed',j===chosen));
+const reel=$('.reel');
+if(reel){
+ const slides=all('.slide'),dots=all('[data-index]');
+ let index=0,origin;
+ function show(n){
+  index=(n+slides.length)%slides.length;
+  slides.forEach((s,j)=>s.hidden=j!==index);
+  $('#number').textContent=String(index+1).padStart(2,'0');
+  press(dots,index);
+ }
+ dots.forEach((b,j)=>b.onclick=()=>show(j));
+ all('[data-dir]').forEach(b=>b.onclick=()=>show(index+Number(b.dataset.dir)));
+ reel.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}};
+ reel.ontouchstart=e=>origin=e.touches[0];
+ reel.ontouchend=e=>{
+  const t=e.changedTouches[0],x=t.clientX-origin.clientX;
+  if(Math.abs(x)>55&&Math.abs(x)>Math.abs(t.clientY-origin.clientY)*1.5)show(index+(x<0?1:-1));
+ };
 }
-const works = (studio?.works || []).map((item) => ({...item, src:studioPath(item.file)}));
-const categories = ["all","keyart","character"];
-const nav = $("#navigation");
-const navToggle = $(".nav-toggle");
-const dialog = $("#media-dialog");
-let filter = "all";
-let activeWork = null;
-let returnFocus;
-let shot = 0;
-let pane = "script";
-let selected = clips.map(() => 0);
-let notes = clips.map(() => "");
-let timer = null;
-let paused = false;
-let notice = "";
-
-const translate = (pair) => pair[lang === "zh" ? 0 : 1];
-const t = (key) => translate(text[key]);
-function make(tag, attributes = {}, label = "") {
-  const node = document.createElement(tag);
-  for (const [k,v] of Object.entries(attributes)) node.setAttribute(k,v);
-  if (label) node.textContent = label;
-  return node;
-}
-
-if (studio) {
-  const hero = $("#hero-art");
-  if (hero) {
-    hero.closest("figure").hidden = false;
-    const mobileSource = hero.querySelector("source");
-    if (mobileSource) mobileSource.srcset = studioPath(studio.heroMobile);
-    hero.querySelector("img").src = studioPath(studio.hero);
-    $("#hero-caption").textContent = translate(studio.works[0].title);
-    if (wantsReview) {
-      $("#hero-art").closest("figure").querySelector(".frame-link").href =
-        "./work.html?review=1#" + encodeURIComponent(studio.works[0].file);
-    }
-  }
-  if ($(".studio-panorama")) $(".studio-panorama").hidden = false;
-  $("#about")?.style.setProperty("--about-image", `url("${studioPath(studio.about)}")`);
-  if (studio.logo) {
-    const logo = studioPath(studio.logo);
-    $("link[rel=icon]").href = logo;
-    for (const mark of $$(".brand-mark")) {
-      mark.replaceWith(make("img", {class:"brand-image", src:logo, alt:"", width:46,height:46}));
-    }
-  }
-}
-
-function renderGallery() {
-  const buttons = categories.map((name) => {
-    const button = make("button",{type:"button",class:"filter", "aria-pressed":String(filter === name)},t(name));
-    button.onclick = () => {
-      filter = name;
-      for (const sibling of $("#filters").children) sibling.setAttribute("aria-pressed",String(sibling === button));
-      renderWork();
-    };
-    return button;
-  });
-  $("#filters").replaceChildren(...buttons);
-  renderWork();
-}
-
-function renderWork() {
-  const grid = $("#work-grid");
-  const items = (filter === "all" ? works : works.filter((now) => now.category === filter)).map((item) => {
-    const card = make("button",{class:"work-card",type:"button"});
-    const image = make("div",{class:"work-visual " + (item.visual || "")});
-    image.append(make("img",{src:item.src,alt:"",loading:"lazy",decoding:"async"}));
-    const label = make("span",{class:"work-label"});
-    const title = make("span");
-    title.append(make("small",{},t(item.category)),make("strong",{},translate(item.title)));
-    if (item.description) title.append(make("span",{class:"work-description"},translate(item.description)));
-    label.append(title,make("span",{class:"work-arrow","aria-hidden":"true"},"↗"));
-    card.append(image,label);
-    card.onclick = () => {
-      activeWork = item;
-      returnFocus = card;
-      renderDialog();
-      dialog.showModal();
-      $("#close").focus();
-    };
-    return card;
-  });
-  grid.replaceChildren(...items);
-  $("#empty").hidden = items.length > 0;
-}
-
-function renderDialog() {
-  $("#media-title").textContent = translate(activeWork.title);
-  $("#dialog-image").className = activeWork.visual || "";
-  $("#dialog-image").replaceChildren(make("img",{src:activeWork.src, alt:translate(activeWork.title)}));
-  $("#media-copy").textContent = activeWork.description ? translate(activeWork.description) : t(activeWork.category === "concept" ? "conceptCaption" : "reviewCaption");
-}
-if (dialog) {
-  $("#close").onclick = () => dialog.close();
-  dialog.addEventListener("close",() => { activeWork = null; returnFocus?.focus(); });
-  dialog.addEventListener("click",(event) => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
-  });
-  if (works.length) { $("#filters").hidden = false; renderGallery(); }
-  const linked = works.findIndex(item => item.file && "#" + encodeURIComponent(item.file) === location.hash);
-  if (linked >= 0) $("#work-grid").children[linked].click();
-}
-
-function setNav(open) {
-  nav.dataset.open = String(open);
-  navToggle.setAttribute("aria-expanded",String(open));
-}
-navToggle.onclick = () => setNav(navToggle.getAttribute("aria-expanded") !== "true");
-for (const link of $$("#navigation a")) link.onclick = () => setNav(false);
-document.addEventListener("keydown",event => {
-  if (event.key === "Escape" && nav.dataset.open === "true") { setNav(false); navToggle.focus(); }
+const filters=all('[data-filter]');
+filters.forEach((btn,j)=>btn.onclick=()=>{
+ press(filters,j);
+ $('.grid').classList.toggle('filtered',j!==0);
+ all('.entry').forEach(el=>el.hidden=j!==0&&el.dataset.category!==btn.dataset.filter);
 });
-function renderShot() {
-  const clip = clips[shot];
-  const image = $("#shot-image");
-  image.src = clip.files[selected[shot]];
-  image.alt = translate(clip.title) + " · " + translate(clip.option[selected[shot]]);
-  $("#shot-counter").textContent = "0" + (shot + 1) + " / 03";
-  $("#timecode").textContent = ["00:00","00:03","00:06"][shot] + " / 00:10";
-  $("#current-shot").textContent = translate(clip.title);
-  $("#play").textContent = t(timer === null ? "play" : "pause");
-  const strip = $("#shot-strip");
-  if (!strip.children.length) {
-    for (const index of clips.keys()) {
-      const button = make("button",{type:"button",class:"shot"});
-      button.append(make("img",{alt:"",loading:"lazy"}),make("span"));
-      button.onclick = () => { stopPlayback(); shot = index; notice = ""; renderShot(); };
-      strip.append(button);
-    }
-  }
-  for (const [index,button] of [...strip.children].entries()) {
-    button.setAttribute("aria-pressed",String(index === shot));
-    button.firstChild.src = clips[index].files[selected[index]];
-    button.lastChild.textContent = "0" + (index + 1) + " · " + translate(clips[index].title);
-  }
-  renderPanel();
+if(filters.length&&location.hash){
+ const legacy=document.getElementById(location.hash.slice(1));
+ if(legacy?.matches('a.entry'))location.replace(legacy.href);
+}
+if($('dialog')){
+ const dialog=$('dialog');
+ $('.enlarge').onclick=()=>dialog.showModal();
+ dialog.onclick=()=>dialog.close();
+}
+const slider=$('.compare input');
+if(slider)slider.oninput=()=>slider.parentNode.style.setProperty('--split',slider.value+'%');
+if($('#demo')){
+ const shots=all('[data-shot]'),options=all('.options button'),note=$('#note'),play=$('#play'),img=$('.monitor img');
+ const prompts=[
+ tr('从河面望向岸边的灯火。','Look across the water to the lights on shore.'),
+ tr('视线落在荷塘，女孩向蜻蜓伸出手。','In the lotus pond, a girl reaches for a dragonfly.'),
+ tr('群像收尾，前景两位主角与身后众人同框。','End on the two leads with the ensemble behind them.')];
+ const notes=['','',''],versions=[0,0,0],label=play.textContent,initial=$('#status').textContent;
+ let active=0,timer=null,elapsed=0;
+ function time(){ $('output').textContent='00:0'+elapsed+' / 00:09' }
+ function render(j){
+  active=j;
+  const shot=shots[j];
+  press(shots,j);press(options,versions[j]);
+  img.src=shot.querySelector('img').src;
+  img.alt=prompts[j];
+  img.classList.toggle('zoom',!!versions[j]);
+  img.style.transformOrigin=['36% 56%','87% 45%','51% 31%'][j];
+  $('#subject').textContent=shot.textContent.trim().slice(2).trim();
+  $('#shot').textContent='0'+(j+1)+' / 03';
+  $('#script').textContent=prompts[j];
+  note.value=notes[j];$('#status').textContent=initial;
+  time();
+ }
+ function stop(){clearInterval(timer);timer=null;play.textContent=label}
+ shots.forEach((b,j)=>b.onclick=()=>{stop();elapsed=j*3;render(j)});
+ options.forEach((b,j)=>b.onclick=()=>{stop();versions[active]=j;render(active)});
+ note.oninput=()=>{stop();notes[active]=note.value;$('#status').textContent=initial};
+ $('#save').onclick=()=>{notes[active]=note.value;$('#status').textContent=tr('批注已保存在当前页面','Note saved on this page')};
+ $('#reset').onclick=()=>{stop();notes.fill('');versions.fill(0);elapsed=0;render(0)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  elapsed=0;render(0);play.textContent=tr('停止播放','Stop');
+  timer=setInterval(()=>{
+   elapsed++;time();
+   if(elapsed>=9)stop();
+   else if(elapsed%3===0)render(elapsed/3);
+  },1000);
+ };
+ render(0);
 }
 
-function renderPanel() {
-  const clip = clips[shot];
-  for (const tab of $$(".tab")) tab.setAttribute("aria-pressed",String(tab.dataset.tab === pane));
-  const panel = $("#tab-panel");
-  panel.replaceChildren(make("h4",{},translate(clip.title)));
-  if (pane === "script") {
-    panel.append(make("p",{},translate(clip.script)),make("p",{},translate(clip.direction)));
-  } else if (pane === "board") {
-    const options = make("div",{class:"choices"});
-    for (const [index,option] of clip.option.entries()) {
-      const button = make("button",{class:"outlined",type:"button","aria-pressed":String(selected[shot] === index)},translate(option));
-      button.onclick = () => { stopPlayback(); selected[shot] = index; notice = "selectSaved"; renderShot(); panel.querySelectorAll("button")[index].focus(); };
-      options.append(button);
-    }
-    panel.append(make("p",{},t("candidate")),options);
-  } else {
-    const label = make("label",{for:"director-note"},t("reviewPrompt"));
-    const note = make("textarea",{id:"director-note",rows:"3",maxlength:"300"});
-    note.value = notes[shot];
-    const save = make("button",{type:"button",class:"outlined"},t("saveNote"));
-    save.onclick = () => { notes[shot] = note.value; notice = "noteSaved"; updateNotice(); };
-    panel.append(label,note,save);
-  }
-  updateNotice();
-}
-
-function updateNotice() { $("#demo-status").textContent = notice ? t(notice) : ""; }
-function stopPlayback() { clearTimeout(timer); timer = null; paused = false; }
-function scheduleFrame() {
-  timer = setTimeout(() => {
-    if (shot === clips.length - 1) { stopPlayback(); renderShot(); return; }
-    shot += 1;
-    scheduleFrame();
-    renderShot();
-  },clips[shot].duration * 1000);
-}
-if ($("#shot-strip")) {
-  $("#play").onclick = () => {
-    if (timer !== null) {
-      stopPlayback();
-      paused = true;
-    } else {
-      if (!paused) shot = 0;
-      paused = false;
-      pane = "script";
-      notice = "";
-      scheduleFrame();
-    }
-    renderShot();
-  };
-  for (const tab of $$(".tab")) tab.onclick = () => {
-    stopPlayback();
-    $("#play").textContent = t("play");
-    pane = tab.dataset.tab;
-    notice = "";
-    renderPanel();
-  };
-  $("#reset").onclick = () => {
-    stopPlayback();
-    selected = clips.map(() => 0);
-    notes = clips.map(() => "");
-    shot = 0;
-    pane = "script";
-    notice = "resetDone";
-    renderShot();
-  };
-  renderShot();
-}
-
-const split = $("#split");
-if (split) split.addEventListener("input", () => split.parentElement.style.setProperty("--split", split.value + "%"));
