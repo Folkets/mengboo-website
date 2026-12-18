@@ -33,20 +33,41 @@ if(reel){
  };
 }
 const filters=all('[data-filter]');
-filters.forEach((btn,j)=>btn.onclick=()=>{
- press(filters,j);
- $('.grid').classList.toggle('filtered',j!==0);
- all('.entry').forEach(el=>el.hidden=j!==0&&el.dataset.category!==btn.dataset.filter);
-});
-if(filters.length&&location.hash){
- const legacy=document.getElementById(location.hash.slice(1));
- if(legacy?.matches('a.entry'))location.replace(legacy.href);
+if(filters.length){
+ const applyFilter=key=>{
+  const selected=filters.findIndex(x=>x.dataset.filter===key);
+  press(filters,selected);
+  all('.collection').forEach(section=>section.hidden=selected>0&&section.dataset.section!==key);
+ };
+ const restore=()=>{
+  const key=location.hash.slice(1);
+  const old=document.getElementById(key);
+  if(old?.matches('a.entry'))return location.replace(old.href);
+  applyFilter(['studio','support'].includes(key)?key:'all');
+ };
+ filters.forEach(btn=>btn.onclick=()=>{location.hash=btn.dataset.filter;applyFilter(btn.dataset.filter)});
+ window.addEventListener('hashchange',restore);
+ restore();
 }
 if($('dialog')){
- const dialog=$('dialog');
- $('.enlarge').onclick=()=>dialog.showModal();
- dialog.onclick=()=>dialog.close();
+ const dialog=$('dialog'),images=all('.enlarge'),preview=$('dialog img');
+ let current=0;
+ function showFrame(n){
+  current=(n+images.length)%images.length;
+  const src=images[current].querySelector('img');
+  preview.src=src.src; preview.alt=src.alt;
+  $('.lightbar span').textContent=(images.length>1?(current+1)+' / '+images.length+'　':'')+images[current].dataset.caption;
+ }
+ images.forEach((b,j)=>b.onclick=()=>{showFrame(j);dialog.showModal()});
+ all('[data-step]').forEach(b=>{b.hidden=images.length===1;b.onclick=()=>showFrame(current+Number(b.dataset.step))});
+ $('.close').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog||e.target===preview)dialog.close()};
+ dialog.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key))showFrame(current+(e.key==='ArrowRight'?1:-1))};
+ let x;
+ preview.ontouchstart=e=>x=e.touches[0].clientX;
+ preview.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>50)showFrame(current+(dx<0?1:-1))};
 }
+
 const slider=$('.compare input');
 if(slider)slider.oninput=()=>slider.parentNode.style.setProperty('--split',slider.value+'%');
 if($('#demo')){
@@ -89,4 +110,3 @@ if($('#demo')){
  };
  render(0);
 }
-
